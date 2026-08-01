@@ -84,6 +84,12 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!-- Common DTO Module -->
+        <dependency>
+            <groupId>com.shopsphere</groupId>
+            <artifactId>shopsphere-common-dtos</artifactId>
+            <version>1.0.0</version>
+        </dependency>
 		</dependencies>
 	</dependencyManagement>
 

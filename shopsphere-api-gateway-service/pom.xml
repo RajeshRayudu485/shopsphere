@@ -51,6 +51,11 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+    <groupId>com.shopsphere</groupId>
+    <artifactId>shopsphere-common-dtos</artifactId>
+    <version>1.0.0</version>
+</dependency>
 	</dependencies>
 	<dependencyManagement>
 		<dependencies>
