@@ -22,7 +22,7 @@ public class UserController {
 	    public String hello() {
 
 	        String response = webClient.get()
-	                .uri("/auth/hello")
+	                .uri("/api/v1/auth/hello")
 	                .retrieve()
 	                .bodyToMono(String.class)
 	                .block();

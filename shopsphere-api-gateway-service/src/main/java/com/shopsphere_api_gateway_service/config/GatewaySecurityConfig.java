@@ -13,80 +13,74 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.WebFilter;
 
-
 @Configuration
 
 @EnableWebFluxSecurity
 
 public class GatewaySecurityConfig {
 
-    @Bean
+	@Bean
 
-    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+	public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
 
-        return http
+		return http
 
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+				.csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-                .authorizeExchange(exchange -> exchange
+				.authorizeExchange(exchange -> exchange
 
-                        .anyExchange().permitAll()
+						.anyExchange().permitAll()
 
-                )
+				)
 
-                .build();
+				.build();
 
-    }
+	}
 
+	@Bean
 
-    @Bean
+	public CorsWebFilter corsWebFilter() {
 
-    public CorsWebFilter corsWebFilter() {
+		CorsConfiguration config = new CorsConfiguration();
 
-        CorsConfiguration config = new CorsConfiguration();
+		config.addAllowedOrigin("*");
 
-        config.addAllowedOrigin("*"); 
+		config.addAllowedHeader("*");
 
-        config.addAllowedHeader("*");
+		config.addAllowedMethod("*");
 
-        config.addAllowedMethod("*");
+		config.setAllowCredentials(true);
 
-        config.setAllowCredentials(true);
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**", config);
 
-        source.registerCorsConfiguration("/**", config);
+		return new CorsWebFilter(source);
 
-        return new CorsWebFilter(source);
+	}
 
-    }
+	@Bean
 
-    @Bean
+	@LoadBalanced
+	public WebClient.Builder webClientBuilder() {
 
-    @LoadBalanced
-    public WebClient.Builder webClientBuilder() {
+		return WebClient.builder();
 
-        return WebClient.builder();
+	}
 
-    }
-    @Bean
-    public WebFilter addUserIdHeaderFilter() {
-        return (exchange, chain) -> {
-            String userId = exchange.getAttribute("X-User-Id");
+	@Bean
+	public WebFilter addUserIdHeaderFilter() {
+		return (exchange, chain) -> {
+			String userId = exchange.getAttribute("X-User-Id");
 
-            if (userId != null) {
-                ServerHttpRequest request = exchange.getRequest()
-                        .mutate()
-                        .header("X-User-Id", userId)
-                        .build();
+			if (userId != null) {
+				ServerHttpRequest request = exchange.getRequest().mutate().header("X-User-Id", userId).build();
 
-                return chain.filter(exchange.mutate().request(request).build());
-            }
+				return chain.filter(exchange.mutate().request(request).build());
+			}
 
-            return chain.filter(exchange);
-        };
-    }
+			return chain.filter(exchange);
+		};
+	}
 
 }
-
- 
