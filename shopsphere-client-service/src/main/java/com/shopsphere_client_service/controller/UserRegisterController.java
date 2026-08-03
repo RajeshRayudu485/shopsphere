@@ -28,13 +28,13 @@ public class UserRegisterController {
 
 	private static final String API_GATEWAY_SERVICE_NAME = "SHOPSPHERE-API-GATEWAY-SERVICE";
 
-	private static final String USER_REGISTER_PATH = "/api/v1/auth/send-otp";
+	private static final String USER_SENDING_OTP_PATH = "/api/v1/auth/send-otp";
 	
-	private static final String USER_EMAIL_VERIFY_PATH = "/api/v1/auth/verify-otp";
+	private static final String USER_EMAIL_VERIFY_PATH = "/api/v1/auth/verify-otp"; 
 	
-
+	private static final String USER_REGISTER_PATH = "/api/v1/auth/register";
 	@PostMapping("/send-otp")
-	public ResponseEntity<?> register(@Valid @RequestBody UserRegisterRequest request) {
+	public ResponseEntity<?> sendOtp(@Valid @RequestBody UserRegisterRequest request) {
 
 	    log.info("User registration request received for email: {}", request.getEmail());
 
@@ -42,7 +42,7 @@ public class UserRegisterController {
 
 	        String response = webClientBuilder.build()
 	                .post()
-	                .uri("lb://" + API_GATEWAY_SERVICE_NAME + USER_REGISTER_PATH)
+	                .uri("lb://" + API_GATEWAY_SERVICE_NAME + USER_SENDING_OTP_PATH)
 	                .bodyValue(request)
 	                .retrieve()
 	                .bodyToMono(String.class)
@@ -86,6 +86,43 @@ public class UserRegisterController {
 	        return ResponseEntity
 	                .internalServerError()
 	                .body(e.getMessage());
+	    }
+	    
+	}
+	@PostMapping("/register")
+	public ResponseEntity<?> register(
+	        @Valid @RequestBody UserRegisterRequest request) {
+
+
+	    log.info("User registration request for email: {}",
+	            request.getEmail());
+
+
+	    try {
+
+	        String response =
+	                webClientBuilder.build()
+	                        .post()
+	                        .uri("lb://" 
+	                             + API_GATEWAY_SERVICE_NAME
+	                             + USER_REGISTER_PATH)
+	                        .bodyValue(request)
+	                        .retrieve()
+	                        .bodyToMono(String.class)
+	                        .block();
+
+
+	        return ResponseEntity.ok(response);
+
+
+	    } catch(Exception e) {
+
+	        log.error("User registration failed for email: {}",
+	                request.getEmail(), e);
+
+	        return ResponseEntity
+	                .internalServerError()
+	                .body("Registration failed");
 	    }
 	}
 }

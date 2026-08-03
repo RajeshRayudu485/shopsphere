@@ -37,6 +37,8 @@ public class UserController {
 
 	private static final String CHECK_EMAIL_PATH = "/api/v1/users/check-email";
 	private static final String SEND_OTP_PATH = "/api/v1/notifications/send-otp";
+	private static final String USER_REGISTER_PATH = "/api/v1/users/register";
+	
 
 	@PostMapping("/send-otp")
 	public ResponseEntity<?> sendOtp(@Valid @RequestBody UserRegisterRequest request) {
@@ -115,6 +117,46 @@ public class UserController {
 
 			return ResponseEntity.internalServerError().body("OTP verification failed");
 		}
+	}
+	@PostMapping("/register")
+	public ResponseEntity<?> register(
+	        @Valid @RequestBody UserRegisterRequest request) {
+
+	    log.info("User registration request received for email: {}",
+	            request.getEmail());
+
+	    try {
+
+	        String response =
+	                webClientBuilder.build()
+	                        .post()
+	                        .uri(
+	                            "http://" + USER_SERVICE +
+	                            USER_REGISTER_PATH
+	                        )
+	                        .bodyValue(request)
+	                        .retrieve()
+	                        .bodyToMono(String.class)
+	                        .block();
+
+
+	        log.info("User registration completed for email: {}",
+	                request.getEmail());
+
+
+	        return ResponseEntity.ok(response);
+
+
+	    } catch(Exception e) {
+
+	        log.error("User registration failed for email: {}",
+	                request.getEmail(), e);
+
+
+	        return ResponseEntity
+	                .internalServerError()
+	                .body("Registration failed");
+	    }
 	}
 
 	private String generateOtp() {
