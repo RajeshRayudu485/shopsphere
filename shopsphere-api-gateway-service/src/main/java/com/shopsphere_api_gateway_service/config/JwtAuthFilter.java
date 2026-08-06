@@ -19,14 +19,14 @@ import reactor.core.publisher.Mono;
 @Component
 public class JwtAuthFilter implements GlobalFilter, Ordered {
  
-    private final CorsWebFilter corsWebFilter;
-    private final JwtService jwtService;
- 
-    public JwtAuthFilter(JwtService jwtService, CorsWebFilter corsWebFilter) {
-        this.jwtService = jwtService;
-        this.corsWebFilter = corsWebFilter;
-    }
- 
+	private final CorsWebFilter corsWebFilter;
+	private final JwtService jwtService;
+
+	public JwtAuthFilter(JwtService jwtService, CorsWebFilter corsWebFilter) {
+	    this.jwtService = jwtService;
+	    this.corsWebFilter = corsWebFilter;
+	}
+	
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();

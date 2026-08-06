@@ -14,58 +14,42 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.WebFilter;
 
 @Configuration
-
 @EnableWebFluxSecurity
-
 public class GatewaySecurityConfig {
 
 	@Bean
-
-	public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-
-		return http
-
+	public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+		http
+				// 1. Disable CSRF for REST APIs (Crucial: POST requests fail with 403 if CSRF
+				// is enabled)
 				.csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-				.authorizeExchange(exchange -> exchange
+				// 2. Permit all auth routes and error dispatches
+				.authorizeExchange(exchanges -> exchanges.pathMatchers("/api/v1/auth/**", "/error").permitAll()
+						.anyExchange().authenticated());
 
-						.anyExchange().permitAll()
-
-				)
-
-				.build();
-
+		return http.build();
 	}
 
+	// Required by JwtAuthFilter constructor dependency injection
 	@Bean
-
 	public CorsWebFilter corsWebFilter() {
-
 		CorsConfiguration config = new CorsConfiguration();
-
-		config.addAllowedOrigin("*");
-
+		config.addAllowedOrigin("http://localhost:3000");
 		config.addAllowedHeader("*");
-
 		config.addAllowedMethod("*");
-
 		config.setAllowCredentials(true);
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-
 		source.registerCorsConfiguration("/**", config);
 
 		return new CorsWebFilter(source);
-
 	}
 
 	@Bean
-
 	@LoadBalanced
 	public WebClient.Builder webClientBuilder() {
-
 		return WebClient.builder();
-
 	}
 
 	@Bean
@@ -75,12 +59,10 @@ public class GatewaySecurityConfig {
 
 			if (userId != null) {
 				ServerHttpRequest request = exchange.getRequest().mutate().header("X-User-Id", userId).build();
-
 				return chain.filter(exchange.mutate().request(request).build());
 			}
 
 			return chain.filter(exchange);
 		};
 	}
-
 }
