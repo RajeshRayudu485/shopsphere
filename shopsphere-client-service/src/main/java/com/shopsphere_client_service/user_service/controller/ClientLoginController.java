@@ -13,13 +13,13 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/client")
-public class UserLoginController {
+public class ClientLoginController {
 
-	private static final Logger log = LoggerFactory.getLogger(UserLoginController.class);
+	private static final Logger log = LoggerFactory.getLogger(ClientLoginController.class);
 
 	private final WebClient webClient;
 
-	public UserLoginController(WebClient.Builder builder) {
+	public ClientLoginController(WebClient.Builder builder) {
 		this.webClient = builder.baseUrl("http://SHOPSPHERE-API-GATEWAY-SERVICE").build();
 	}
 

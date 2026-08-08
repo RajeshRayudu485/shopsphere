@@ -15,7 +15,7 @@ public class SecurityConfig {
 
 		return http.csrf(csrf -> csrf.disable())
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/error","/api/v1/users/register", "/api/v1/users/login", "/api/v1/users/check-email")
+						.requestMatchers("/error","/api/v1/users/**","/api/v1/users/register", "/api/v1/users/login", "/api/v1/users/check-email")
 						.permitAll().anyRequest().authenticated())
 				.build();
 	}

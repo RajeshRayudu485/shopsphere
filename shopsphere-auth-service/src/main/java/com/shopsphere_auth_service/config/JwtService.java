@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.function.Function;
 
 @Service
@@ -81,13 +82,14 @@ public class JwtService {
 		}
 	}
 
-	public String generateToken(String email, String role) {
+	public String generateToken(Long userId, String email, String role) {
 
 	    return Jwts.builder()
 	            .subject(email)
+	            .claim("userId", userId)
 	            .claim("role", role)
-	            .issuedAt(new java.util.Date())
-	            .expiration(new java.util.Date(System.currentTimeMillis() + tokenExpiry))
+	            .issuedAt(new Date())
+	            .expiration(new Date(System.currentTimeMillis() + tokenExpiry))
 	            .signWith(getSigningKey())
 	            .compact();
 	}

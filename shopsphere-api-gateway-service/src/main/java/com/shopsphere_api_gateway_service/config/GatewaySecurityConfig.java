@@ -19,16 +19,9 @@ public class GatewaySecurityConfig {
 
 	@Bean
 	public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
-		http
-				// 1. Disable CSRF for REST APIs (Crucial: POST requests fail with 403 if CSRF
-				// is enabled)
-				.csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-				// 2. Permit all auth routes and error dispatches
-				.authorizeExchange(exchanges -> exchanges.pathMatchers("/api/v1/auth/**", "/error").permitAll()
-						.anyExchange().authenticated());
-
-		return http.build();
+		return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+				.authorizeExchange(exchanges -> exchanges.anyExchange().permitAll()).build();
 	}
 
 	// Required by JwtAuthFilter constructor dependency injection

@@ -18,13 +18,13 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/client")
-public class UserRegisterController {
+public class ClientRegisterController {
 
-	private static final Logger log = LoggerFactory.getLogger(UserRegisterController.class);
+	private static final Logger log = LoggerFactory.getLogger(ClientRegisterController.class);
 
 	private final WebClient.Builder webClientBuilder;
 
-	public UserRegisterController(WebClient.Builder webClientBuilder) {
+	public ClientRegisterController(WebClient.Builder webClientBuilder) {
 
 		this.webClientBuilder = webClientBuilder;
 	}
