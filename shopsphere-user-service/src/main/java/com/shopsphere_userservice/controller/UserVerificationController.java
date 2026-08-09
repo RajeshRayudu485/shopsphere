@@ -43,4 +43,12 @@ public class UserVerificationController {
 
 	        return ResponseEntity.ok(exists);
 	    }
+		@GetMapping("/check-mobile")
+		public ResponseEntity<Boolean> checkMobile(
+		        @RequestParam String phoneNumber) {
+
+		    return ResponseEntity.ok(
+		    		userVerificationService.existsByPhoneNumber(phoneNumber)
+		    );
+		}
 }

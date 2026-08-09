@@ -33,4 +33,15 @@ public class UserVerficationImpl implements UserVerfication{
 	    return exists;
 	}
 
+
+	@Override
+	public boolean existsByPhoneNumber(String phoneNumber) {
+		logger.info("Checking email exists: {}", phoneNumber);
+
+	    boolean exists = userRepository.existsByPhoneNumber(phoneNumber);
+
+	    logger.info("Email exists: {}", exists);
+	    return exists;
+	}
+
 }

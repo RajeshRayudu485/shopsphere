@@ -14,41 +14,26 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.WebFilter;
 
 @Configuration
-
 @EnableWebFluxSecurity
-
 public class GatewaySecurityConfig {
 
 	@Bean
-
 	public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
 
-		return http
-
-				.csrf(ServerHttpSecurity.CsrfSpec::disable)
-
-				.authorizeExchange(exchange -> exchange
-
-						.anyExchange().permitAll()
-
-				)
-
-				.build();
-
+		return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+				.authorizeExchange(exchange -> exchange.anyExchange().permitAll()).build();
 	}
 
 	@Bean
-
 	public CorsWebFilter corsWebFilter() {
 
 		CorsConfiguration config = new CorsConfiguration();
 
-		config.addAllowedOrigin("*");
-
+		config.addAllowedOriginPattern("*");
 		config.addAllowedHeader("*");
-
 		config.addAllowedMethod("*");
 
+		// Use this only if you actually need credentials/cookies.
 		config.setAllowCredentials(true);
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -56,24 +41,24 @@ public class GatewaySecurityConfig {
 		source.registerCorsConfiguration("/**", config);
 
 		return new CorsWebFilter(source);
-
 	}
 
 	@Bean
-
 	@LoadBalanced
 	public WebClient.Builder webClientBuilder() {
 
 		return WebClient.builder();
-
 	}
 
 	@Bean
 	public WebFilter addUserIdHeaderFilter() {
+
 		return (exchange, chain) -> {
+
 			String userId = exchange.getAttribute("X-User-Id");
 
 			if (userId != null) {
+
 				ServerHttpRequest request = exchange.getRequest().mutate().header("X-User-Id", userId).build();
 
 				return chain.filter(exchange.mutate().request(request).build());
@@ -82,5 +67,4 @@ public class GatewaySecurityConfig {
 			return chain.filter(exchange);
 		};
 	}
-
 }

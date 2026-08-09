@@ -1,6 +1,5 @@
 package com.shopsphere_api_gateway_service.config;
 
-
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -67,18 +66,18 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
         }
  
         // ✅ Role-based access check
-        if ("USER".equals(role) && !path.startsWith("/user/")) {
-            System.out.println(" USER role not allowed to access: " + path);
+        if ("USER".equals(role) 
+                && !path.startsWith("/api/v1/users/") ) {
             return unauthorized(exchange, "Access Denied: USER role not allowed");
         }
-//        if ("MERCHANT".equals(role) && !path.startsWith("/merchant/")) {
-//            System.out.println(" MERCHANT role not allowed to access: " + path);
-//            return unauthorized(exchange, "Access Denied: MERCHANT role not allowed");
-//        }
-//        if ("ADMIN".equals(role) && !path.startsWith("/admin/")) {
-//            System.out.println(" ADMIN role not allowed to access: " + path);
-//            return unauthorized(exchange, "Access Denied: ADMIN role not allowed");
-//        }
+        if ("MERCHANT".equals(role) && !path.startsWith("/merchant/")) {
+            System.out.println(" MERCHANT role not allowed to access: " + path);
+            return unauthorized(exchange, "Access Denied: MERCHANT role not allowed");
+        }
+        if ("ADMIN".equals(role) && !path.startsWith("/admin/")) {
+            System.out.println(" ADMIN role not allowed to access: " + path);
+            return unauthorized(exchange, "Access Denied: ADMIN role not allowed");
+        }
         final String finalToken = token;
         	
         
