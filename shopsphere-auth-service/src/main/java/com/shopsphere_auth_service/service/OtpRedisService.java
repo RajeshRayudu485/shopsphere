@@ -1,5 +1,6 @@
 package com.shopsphere_auth_service.service;
 
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -15,7 +16,11 @@ import com.shopsphere_common_dtos.userservice.VerifyOtpResponse;
 @Service
 public class OtpRedisService {
 
+	private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OtpRedisService.class);
+
 	private final StringRedisTemplate redisTemplate;
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	// OTP validity
 	private static final Duration OTP_EXPIRATION = Duration.ofMinutes(5);
@@ -24,9 +29,11 @@ public class OtpRedisService {
 	private static final Duration REGISTRATION_TOKEN_EXPIRATION = Duration.ofMinutes(15);
 
 	private static final String OTP_PREFIX = "registration:otp:";
+
 	private static final String VERIFICATION_TOKEN_PREFIX = "registration:verified:";
 
 	public OtpRedisService(StringRedisTemplate redisTemplate) {
+
 		this.redisTemplate = redisTemplate;
 	}
 
@@ -36,20 +43,24 @@ public class OtpRedisService {
 	public String saveGeneratedOtp(String email) {
 
 		String otp = generateOtp();
-        System.out.println("=========================================="+otp+"=======================================================");
+		log.info("Registration OTP generated. email={}",email , "Otp Is ", otp);
 		String key = OTP_PREFIX + normalizeEmail(email);
 
 		redisTemplate.opsForValue().set(key, otp, OTP_EXPIRATION);
 
+		log.info("Registration OTP generated. email={}", normalizeEmail(email));
+
+		// Don't log the actual OTP in production.
 		return otp;
 	}
 
 	/**
 	 * Verify OTP entered by the user.
 	 *
-	 * If OTP is correct: 1. OTP is deleted. 2. A separate registration verification
-	 * token is generated. 3. That token is stored in Redis. 4. Token is returned to
-	 * the caller.
+	 * If OTP is correct:
+	 *
+	 * 1. OTP is deleted. 2. Registration verification token is generated. 3. Token
+	 * is stored in Redis. 4. Token is returned to caller.
 	 */
 	public VerifyOtpResponse verifyOtp(VerifyOtpRequest request) {
 
@@ -70,46 +81,39 @@ public class OtpRedisService {
 		}
 
 		/*
-		 * OTP has now been successfully verified.
+		 * OTP successfully verified.
 		 *
-		 * Delete the OTP itself because OTP should be one-time-use.
+		 * Delete OTP because it is one-time-use.
 		 */
 		redisTemplate.delete(otpKey);
 
 		/*
-		 * Generate a separate token for completing registration.
+		 * Generate registration verification token.
 		 */
 		String verificationToken = UUID.randomUUID().toString();
 
 		String verificationKey = VERIFICATION_TOKEN_PREFIX + email;
 
 		/*
-		 * IMPORTANT:
-		 *
-		 * Do NOT delete this token inside verifyRegistrationToken().
-		 *
-		 * It must remain available if registration fails for another reason, for
-		 * example:
-		 *
-		 * - mobile already exists - database error - validation problem
+		 * Keep this token until registration succeeds.
 		 */
 		redisTemplate.opsForValue().set(verificationKey, verificationToken, REGISTRATION_TOKEN_EXPIRATION);
 
 		VerifyOtpResponse response = new VerifyOtpResponse();
 
 		response.setVerificationToken(verificationToken);
+
 		response.setMessage("OTP verified successfully");
+
+		log.info("OTP verified successfully. email={}", email);
 
 		return response;
 	}
 
 	/**
-	 * Check whether the registration verification token is valid.
+	 * Check whether registration verification token is valid.
 	 *
-	 * IMPORTANT: This method DOES NOT delete the token.
-	 *
-	 * The token should only be deleted after the user is successfully created in
-	 * User Service.
+	 * IMPORTANT: This method does NOT delete the token.
 	 */
 	public boolean verifyRegistrationToken(UserRegisterRequest request) {
 
@@ -124,28 +128,13 @@ public class OtpRedisService {
 			return false;
 		}
 
-		if (!storedToken.equals(request.getVerificationToken())) {
-
-			return false;
-		}
-
-		/*
-		 * DO NOT DELETE TOKEN HERE.
-		 *
-		 * Registration may still fail because of:
-		 *
-		 * - duplicate mobile - duplicate email - database error
-		 *
-		 * The user should not have to verify email again in those cases.
-		 */
-
-		return true;
+		return storedToken.equals(request.getVerificationToken());
 	}
 
 	/**
 	 * Delete registration verification token.
 	 *
-	 * Call this ONLY after User Service successfully creates the user.
+	 * Call this only after User Service successfully creates the user.
 	 */
 	public void deleteRegistrationToken(String email) {
 
@@ -155,35 +144,27 @@ public class OtpRedisService {
 	}
 
 	/**
-	 * Optional helper to check whether email has already been verified.
+	 * Check whether email has already been verified.
 	 */
 	public boolean isEmailVerified(String email) {
 
 		String verificationKey = VERIFICATION_TOKEN_PREFIX + normalizeEmail(email);
 
-		return redisTemplate.hasKey(verificationKey);
+		return Boolean.TRUE.equals(redisTemplate.hasKey(verificationKey));
 	}
 
 	/**
-	 * Generate 6-digit OTP.
+	 * Generate secure 6-digit OTP.
 	 */
 	private String generateOtp() {
 
-		int otp = 100000 + (int) (Math.random() * 900000);
+		int otp = 100000 + SECURE_RANDOM.nextInt(900000);
 
 		return String.valueOf(otp);
 	}
 
 	/**
-	 * Normalize email so that:
-	 *
-	 * Test@Email.com
-	 *
-	 * and
-	 *
-	 * test@email.com
-	 *
-	 * are treated as the same email.
+	 * Normalize email.
 	 */
 	private String normalizeEmail(String email) {
 

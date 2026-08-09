@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import com.shopsphere_common_dtos.userservice.UserResponse;
 import com.shopsphere_userservice.repository.UserRepository;
 import com.shopsphere_userservice.service.UserVerfication;
 
@@ -43,5 +44,33 @@ public class UserVerficationImpl implements UserVerfication{
 	    logger.info("Email exists: {}", exists);
 	    return exists;
 	}
+
+	@Override
+	public UserResponse getUserById(Long userId) {
+
+	    logger.info("Fetching user by userId={}", userId);
+
+	    return userRepository.findById(userId)
+	            .map(user -> {
+
+	                logger.info("User found. userId={}, email={}",
+	                        user.getId(),
+	                        user.getEmail());
+
+	                return new UserResponse(
+	                        null,
+	                        user.getId(),
+	                        user.getEmail(),
+	                        user.getRole()
+	                );
+	            })
+	            .orElseGet(() -> {
+
+	                logger.warn("User not found. userId={}", userId);
+
+	                return null;
+	            });
+	}
+
 
 }

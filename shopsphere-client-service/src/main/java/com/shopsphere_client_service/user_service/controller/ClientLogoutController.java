@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,50 +25,73 @@ public class ClientLogoutController {
 	}
 
 	@PostMapping("/logout")
-	public ResponseEntity<?> logout() {
+	public ResponseEntity<?> logout(
+	        @CookieValue(name = "refreshToken", required = false) String refreshTokenValue) {
 
-		logger.info("Logout request received from client");
+	    logger.info("Logout request received from client");
 
-		try {
+	    try {
 
-			logger.info("Calling Auth Service logout");
+	        if (refreshTokenValue == null || refreshTokenValue.isBlank()) {
 
-			ResponseEntity<String> response = webClientBuilder.build().post()
-					.uri("http://SHOPSPHERE-AUTH-SERVICE/api/v1/auth/logout").retrieve().toEntity(String.class).block();
+	            logger.warn("No refreshToken cookie received from browser");
 
-			if (response == null) {
+	        } else {
 
-				logger.warn("Auth Service returned null response");
+	            logger.info("Refresh token received from browser");
+	        }
 
-				return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Logout failed");
-			}
+	        logger.info("Calling Auth Service logout");
 
-			logger.info("Auth Service logout response received. status={}", response.getStatusCode());
+	        ResponseEntity<String> response = webClientBuilder.build()
+	                .post()
+	                .uri("http://SHOPSPHERE-AUTH-SERVICE/api/v1/auth/logout")
+	                .cookie("refreshToken", refreshTokenValue)
+	                .retrieve()
+	                .toEntity(String.class)
+	                .block();
 
-			ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.status(response.getStatusCode());
+	        if (response == null) {
 
-			// IMPORTANT:
-			// Forward Set-Cookie from Auth Service to browser
-			String setCookie = response.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+	            logger.warn("Auth Service returned null response");
 
-			if (setCookie != null) {
+	            return ResponseEntity
+	                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                    .body("Logout failed");
+	        }
 
-				logger.info("Forwarding Set-Cookie header to client");
+	        logger.info(
+	                "Auth Service logout response received. status={}",
+	                response.getStatusCode()
+	        );
 
-				responseBuilder.header(HttpHeaders.SET_COOKIE, setCookie);
-			} else {
+	        ResponseEntity.BodyBuilder responseBuilder =
+	                ResponseEntity.status(response.getStatusCode());
 
-				logger.warn("Auth Service did not return Set-Cookie header");
-			}
+	        // Forward all Set-Cookie headers from Auth Service to browser
+	        response.getHeaders()
+	                .get(HttpHeaders.SET_COOKIE)
+	                .forEach(cookie -> {
 
-			return responseBuilder.body(response.getBody());
+	                    logger.info("Forwarding Set-Cookie header to client");
 
-		} catch (Exception ex) {
+	                    responseBuilder.header(
+	                            HttpHeaders.SET_COOKIE,
+	                            cookie
+	                    );
+	                });
 
-			logger.error("Unexpected error during logout", ex);
+	        return responseBuilder.body(response.getBody());
 
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-					.body("Logout failed due to an internal server error");
-		}
+	    } catch (Exception ex) {
+
+	        logger.error("Unexpected error during logout", ex);
+
+	        return ResponseEntity
+	                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body("Logout failed due to an internal server error");
+	    }
 	}
+	
+
 }
