@@ -6,30 +6,62 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.shopsphere_common_dtos.userservice.EmailRequest;
+import com.shopsphere_common_dtos.userservice.PasswordResetEmailRequest;
 import com.shopsphere_notification_service.service.OtpService;
 
 @RestController
 @RequestMapping("/api/v1/notifications")
 public class NotificationController {
 
-	private static final Logger log = LoggerFactory.getLogger(NotificationController.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(NotificationController.class);
 
-	private final OtpService otpService;
+    private final OtpService otpService;
 
-	public NotificationController(OtpService otpService) {
-		this.otpService = otpService;
-	}
+    public NotificationController(OtpService otpService) {
+        this.otpService = otpService;
+    }
 
-	@PostMapping("/send-otp")
-	public ResponseEntity<String> sendOtp(@RequestBody EmailRequest request) {
+    // ============================================================
+    // SEND OTP
+    // ============================================================
 
-	    log.info("Send OTP email request received for {}", request.getEmail());
+    @PostMapping("/send-otp")
+    public ResponseEntity<String> sendOtp(
+            @RequestBody EmailRequest request) {
 
-	    String response = otpService.sendOtpEmail(
-	            request.getEmail(),
-	            request.getOtp()
-	    );
+        log.info(
+                "Send OTP email request received for {}",
+                request.getEmail()
+        );
 
-	    return ResponseEntity.ok(response);
-	}
+        String response = otpService.sendOtpEmail(
+                request.getEmail(),
+                request.getOtp()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ============================================================
+    // SEND PASSWORD RESET EMAIL
+    // ============================================================
+
+    @PostMapping("/password-reset")
+    public ResponseEntity<String> sendPasswordResetEmail(
+            @RequestBody PasswordResetEmailRequest request) {
+
+        log.info(
+                "Password reset email request received for {}",
+                request.getEmail()
+        );
+
+        String response =
+                otpService.sendPasswordResetEmail(
+                        request.getEmail(),
+                        request.getToken()
+                );
+
+        return ResponseEntity.ok(response);
+    }
 }

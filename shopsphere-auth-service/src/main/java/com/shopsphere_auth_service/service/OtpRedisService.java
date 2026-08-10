@@ -32,6 +32,11 @@ public class OtpRedisService {
 
 	private static final String VERIFICATION_TOKEN_PREFIX = "registration:verified:";
 
+	// Password reset token validity
+	private static final Duration PASSWORD_RESET_TOKEN_EXPIRATION = Duration.ofMinutes(15);
+
+	private static final String PASSWORD_RESET_TOKEN_PREFIX = "password-reset:token:";
+
 	public OtpRedisService(StringRedisTemplate redisTemplate) {
 
 		this.redisTemplate = redisTemplate;
@@ -43,7 +48,7 @@ public class OtpRedisService {
 	public String saveGeneratedOtp(String email) {
 
 		String otp = generateOtp();
-		log.info("Registration OTP generated. email={}",email , "Otp Is ", otp);
+		log.info("Registration OTP generated. email={}", email, "Otp Is ", otp);
 		String key = OTP_PREFIX + normalizeEmail(email);
 
 		redisTemplate.opsForValue().set(key, otp, OTP_EXPIRATION);
@@ -174,4 +179,77 @@ public class OtpRedisService {
 
 		return email.trim().toLowerCase();
 	}
+
+	/**
+	 * Save password reset token in Redis.
+	 *
+	 * Redis: password-reset:token:<token> -> email
+	 *
+	 * Token automatically expires after 15 minutes.
+	 */
+	public void savePasswordResetToken(String email, String token) {
+
+		String normalizedEmail = normalizeEmail(email);
+
+		String key = PASSWORD_RESET_TOKEN_PREFIX + token;
+
+		redisTemplate.opsForValue().set(key, normalizedEmail, PASSWORD_RESET_TOKEN_EXPIRATION);
+
+		log.info("Password reset token saved successfully. email={}", normalizedEmail);
+	}
+
+	/**
+	 * Get email associated with password reset token.
+	 *
+	 * Returns null when the token does not exist or has expired.
+	 */
+	public String getEmailByPasswordResetToken(String token) {
+
+		if (token == null || token.isBlank()) {
+
+			return null;
+		}
+
+		String key = PASSWORD_RESET_TOKEN_PREFIX + token;
+
+		String email = redisTemplate.opsForValue().get(key);
+
+		if (email == null || email.isBlank()) {
+
+			log.warn("Password reset token not found or expired");
+
+			return null;
+		}
+
+		log.info("Password reset token validated successfully");
+
+		return email;
+	}
+
+	/**
+	 * Delete password reset token.
+	 *
+	 * Call this only after User Service successfully updates the password.
+	 */
+	public void deletePasswordResetToken(String token) {
+
+		if (token == null || token.isBlank()) {
+
+			return;
+		}
+
+		String key = PASSWORD_RESET_TOKEN_PREFIX + token;
+
+		Boolean deleted = redisTemplate.delete(key);
+
+		if (Boolean.TRUE.equals(deleted)) {
+
+			log.info("Password reset token deleted successfully");
+
+		} else {
+
+			log.warn("Password reset token was not found while deleting");
+		}
+	}
+
 }

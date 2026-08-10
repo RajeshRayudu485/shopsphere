@@ -6,4 +6,6 @@ public interface UserRegistartionService {
 
 	String registerUser(UserRegisterRequest request);
 
+	void updatePassword(String email, String newPassword);
+
 }

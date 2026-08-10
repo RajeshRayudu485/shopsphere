@@ -47,4 +47,38 @@ public class OtpServiceImpl implements OtpService {
 			throw e;
 		}
 	}
+
+	@Override
+	public String sendPasswordResetEmail(String email, String token) {
+
+		log.info("========== SEND PASSWORD RESET EMAIL START ==========");
+
+		log.info("Preparing password reset email for user: {}", email);
+
+		try {
+
+			log.info("Calling EmailService to send password reset email");
+
+			String resetLink = "http://localhost:3000/reset-password?token=" + token;
+
+			emailService.sendOtpEmail(email, "ShopSphere Password Reset",
+					"Hello,\n\n" + "We received a request to reset your ShopSphere password.\n\n"
+							+ "Click the link below to reset your password:\n\n" + resetLink + "\n\n"
+							+ "This password reset link will expire in 15 minutes.\n\n"
+							+ "If you did not request a password reset, " + "please ignore this email.\n\n"
+							+ "Regards,\n" + "ShopSphere Team");
+
+			log.info("Password reset email sent successfully to: {}", email);
+
+			log.info("========== SEND PASSWORD RESET EMAIL END ==========");
+
+			return "Password reset link sent to email successfully";
+
+		} catch (Exception e) {
+
+			log.error("Failed to send password reset email for: {}", email, e);
+
+			throw e;
+		}
+	}
 }

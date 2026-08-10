@@ -2,11 +2,15 @@ package com.shopsphere_userservice.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.shopsphere_common_dtos.userservice.UpdatePasswordRequest;
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
 import com.shopsphere_userservice.service.UserRegistartionService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -39,6 +43,35 @@ public class UserRegisterController {
 			log.error("User registration failed for email: {}", request.getEmail(), e);
 
 			return ResponseEntity.internalServerError().body("Registration failed");
+		}
+	}
+
+	@PatchMapping("/update-password")
+	public ResponseEntity<?> updatePassword(@Valid @RequestBody UpdatePasswordRequest request) {
+
+		try {
+
+			log.info("========================================");
+			log.info("UPDATE PASSWORD REQUEST RECEIVED");
+			log.info("Email={}", request.getEmail());
+
+			registartionService.updatePassword(request.getEmail(), request.getNewPassword());
+
+			log.info("Password updated successfully. email={}", request.getEmail());
+
+			return ResponseEntity.ok("Password updated successfully");
+
+		} catch (RuntimeException ex) {
+
+			log.error("Password update failed. email={}", request.getEmail(), ex);
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+
+		} catch (Exception ex) {
+
+			log.error("Unexpected error while updating password", ex);
+
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to update password");
 		}
 	}
 }

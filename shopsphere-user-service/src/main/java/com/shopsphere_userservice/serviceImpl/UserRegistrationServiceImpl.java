@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
 import com.shopsphere_userservice.entity.User;
+import com.shopsphere_userservice.exception.UserNotFoundException;
 import com.shopsphere_userservice.repository.UserRepository;
 import com.shopsphere_userservice.service.UserRegistartionService;
 
@@ -22,10 +23,14 @@ public class UserRegistrationServiceImpl implements UserRegistartionService {
 	private final PasswordEncoder passwordEncoder;
 
 	public UserRegistrationServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-		super();
+
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
+
+	// ============================================================
+	// REGISTER USER
+	// ============================================================
 
 	@Override
 	@Transactional
@@ -33,53 +38,102 @@ public class UserRegistrationServiceImpl implements UserRegistartionService {
 
 		log.info("User registration started for email: {}", request.getEmail());
 
-		try {
+		// ========================================================
+		// 1. Check email
+		// ========================================================
 
-			// Check if email already exists
-			if (userRepository.existsByEmail(request.getEmail())) {
+		if (userRepository.existsByEmail(request.getEmail())) {
 
-				log.warn("Registration failed. Email already exists: {}", request.getEmail());
+			log.warn("Registration failed. Email already exists: {}", request.getEmail());
 
-				return "Email already registered";
-			}
-
-			// Check if mobile number already exists
-			if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-
-				log.warn("Registration failed. Mobile number already exists: {}", request.getPhoneNumber());
-
-				return "Mobile number already registered";
-			}
-
-			log.info("Creating new user for email: {}", request.getEmail());
-
-			User user = new User();
-
-			user.setFirstName(request.getFirstName());
-			user.setLastName(request.getLastName());
-			user.setEmail(request.getEmail());
-
-			user.setPassword(passwordEncoder.encode(request.getPassword()));
-
-			user.setPhoneNumber(request.getPhoneNumber());
-
-			user.setRole(request.getRole() != null ? request.getRole() : "USER");
-
-			user.setEnabled(true);
-			user.setEmailVerified(true);
-
-			userRepository.save(user);
-
-			log.info("User saved successfully with email: {}", request.getEmail());
-
-			return "User registered successfully";
-
-		} catch (Exception e) {
-
-			log.error("User registration failed for email: {}", request.getEmail(), e);
-
-			throw new RuntimeException("Failed to register user");
+			throw new RuntimeException("Email already registered");
 		}
+
+		// ========================================================
+		// 2. Check mobile number
+		// ========================================================
+
+		if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+
+			log.warn("Registration failed. Mobile number already exists: {}", request.getPhoneNumber());
+
+			throw new RuntimeException("Mobile number already registered");
+		}
+
+		// ========================================================
+		// 3. Create user
+		// ========================================================
+
+		log.info("Creating new user for email: {}", request.getEmail());
+
+		User user = new User();
+
+		user.setFirstName(request.getFirstName());
+
+		user.setLastName(request.getLastName());
+
+		user.setEmail(request.getEmail());
+
+		user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+		user.setPhoneNumber(request.getPhoneNumber());
+
+		user.setRole(request.getRole() != null ? request.getRole() : "USER");
+
+		user.setEnabled(true);
+
+		user.setEmailVerified(true);
+
+		// ========================================================
+		// 4. Save user
+		// ========================================================
+
+		userRepository.save(user);
+
+		log.info("User saved successfully with email: {}", request.getEmail());
+
+		return "User registered successfully";
 	}
 
+	// ============================================================
+	// UPDATE PASSWORD
+	// ============================================================
+
+	@Override
+	@Transactional
+	public void updatePassword(String email, String newPassword) {
+
+		log.info("Password update started for email: {}", email);
+
+		// ========================================================
+		// 1. Find user
+		// ========================================================
+
+		User user = userRepository.findByEmail(email).orElseThrow(() -> {
+
+			log.warn("Password update failed. User not found. email={}", email);
+
+			return new UserNotFoundException("User not found");
+		});
+
+		// ========================================================
+		// 2. Encode new password
+		// ========================================================
+
+		String encodedPassword = passwordEncoder.encode(newPassword);
+
+		// ========================================================
+		// 3. Update password
+		// ========================================================
+
+		user.setPassword(encodedPassword);
+
+		// ========================================================
+		// 4. Save
+		// ========================================================
+
+		userRepository.save(user);
+
+		log.info("Password updated successfully for email: {}", email);
+	}
 }
