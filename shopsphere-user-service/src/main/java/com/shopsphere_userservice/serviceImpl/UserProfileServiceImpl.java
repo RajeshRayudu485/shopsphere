@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.shopsphere_common_dtos.userservice.UserProfileResponse;
+import com.shopsphere_common_dtos.userservice.UserProfileUpdateRequest;
 import com.shopsphere_userservice.entity.User;
 import com.shopsphere_userservice.exception.UserNotFoundException;
 import com.shopsphere_userservice.repository.UserRepository;
@@ -46,6 +47,109 @@ public class UserProfileServiceImpl implements UserProfileService {
 		response.setRole(user.getRole());
 
 		logger.info("User profile response created successfully. userId={}", userId);
+
+		return response;
+	}
+	// ============================================================
+	// PUT USER PROFILE
+	// ============================================================
+
+	@Override
+	public UserProfileResponse updateUserProfile(Long userId, UserProfileUpdateRequest request) {
+
+		logger.info("Updating complete user profile using PUT. userId={}", userId);
+
+		User user = userRepository.findById(userId).orElseThrow(() -> {
+
+			logger.warn("User not found while updating profile. userId={}", userId);
+
+			return new UserNotFoundException("User not found");
+		});
+
+		logger.info("User found successfully. userId={}", userId);
+
+		// PUT = complete update
+		user.setFirstName(request.getFirstName());
+		user.setLastName(request.getLastName());
+		user.setPhoneNumber(request.getPhoneNumber());
+
+		logger.info("Saving updated user profile. userId={}", userId);
+
+		User updatedUser = userRepository.save(user);
+
+		logger.info("User profile updated successfully using PUT. userId={}", userId);
+
+		UserProfileResponse response = new UserProfileResponse();
+
+		response.setId(updatedUser.getId());
+		response.setEmail(updatedUser.getEmail());
+		response.setFirstName(updatedUser.getFirstName());
+		response.setLastName(updatedUser.getLastName());
+		response.setPhoneNumber(updatedUser.getPhoneNumber());
+		response.setRole(updatedUser.getRole());
+
+		logger.info("PUT user profile response created successfully. userId={}", userId);
+
+		return response;
+	}
+
+	// ============================================================
+	// PATCH USER PROFILE
+	// ============================================================
+
+	@Override
+	public UserProfileResponse patchUserProfile(Long userId, UserProfileUpdateRequest request) {
+
+		logger.info("Partially updating user profile using PATCH. userId={}", userId);
+
+		User user = userRepository.findById(userId).orElseThrow(() -> {
+
+			logger.warn("User not found while patching profile. userId={}", userId);
+
+			return new UserNotFoundException("User not found");
+		});
+
+		logger.info("User found successfully. userId={}", userId);
+
+		// PATCH = update only fields that are provided
+
+		if (request.getFirstName() != null) {
+
+			logger.info("Updating firstName. userId={}", userId);
+
+			user.setFirstName(request.getFirstName());
+		}
+
+		if (request.getLastName() != null) {
+
+			logger.info("Updating lastName. userId={}", userId);
+
+			user.setLastName(request.getLastName());
+		}
+
+		if (request.getPhoneNumber() != null) {
+
+			logger.info("Updating phoneNumber. userId={}", userId);
+
+			user.setPhoneNumber(request.getPhoneNumber());
+		}
+
+		logger.info("Saving partially updated user profile. userId={}", userId);
+
+		User updatedUser = userRepository.save(user);
+
+		logger.info("User profile patched successfully. userId={}", userId);
+
+		UserProfileResponse response = new UserProfileResponse();
+
+		response.setId(updatedUser.getId());
+		response.setEmail(updatedUser.getEmail());
+		response.setFirstName(updatedUser.getFirstName());
+		response.setLastName(updatedUser.getLastName());
+		response.setPhoneNumber(updatedUser.getPhoneNumber());
+		response.setRole(updatedUser.getRole());
+
+		logger.info("PATCH user profile response created successfully. userId={}", userId);
 
 		return response;
 	}
