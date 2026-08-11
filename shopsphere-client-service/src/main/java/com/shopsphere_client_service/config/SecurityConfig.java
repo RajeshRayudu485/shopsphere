@@ -20,8 +20,12 @@ public class SecurityConfig {
 
 		http.cors(cors -> cors.configurationSource(corsConfigurationSource())).csrf(csrf -> csrf.disable())
 				.authorizeHttpRequests(
-						auth -> auth.requestMatchers("/api/v1/client/**", "/swagger-ui/**", "/v3/api-docs/**")
-								.permitAll().anyRequest().authenticated());
+						auth -> auth.requestMatchers(
+							    "/api/v1/client/**",
+							    "/swagger-ui/**",
+							    "/v3/api-docs/**"
+							)
+							.permitAll());
 
 		return http.build();
 	}
