@@ -1,4 +1,4 @@
-package com.shopsphere_client_service.user_service.controller;
+package com.shopsphere_client_service.user_service.controllers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.shopsphere_common_dtos.admin_service.AdminRegisterRequest;
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
 import com.shopsphere_common_dtos.userservice.VerifyOtpRequest;
 import com.shopsphere_common_dtos.userservice.VerifyOtpResponse;
@@ -134,6 +135,45 @@ public class OtpRedisService {
 		}
 
 		return storedToken.equals(request.getVerificationToken());
+	}
+
+	/**
+	 * Check whether registration verification token is valid.
+	 *
+	 * IMPORTANT: This method does NOT delete the token.
+	 */
+	public boolean verifyRegistrationTokenForAdmin(AdminRegisterRequest request) {
+
+		String email = normalizeEmail(request.getEmail());
+
+		String verificationKey = VERIFICATION_TOKEN_PREFIX + email;
+
+		String storedToken = redisTemplate.opsForValue().get(verificationKey);
+
+		String receivedToken = request.getVerificationToken();
+
+		log.info("ADMIN TOKEN CHECK: email={}, receivedPresent={}, storedPresent={}", email,
+				receivedToken != null && !receivedToken.isBlank(), storedToken != null && !storedToken.isBlank());
+
+		if (storedToken == null) {
+
+			log.warn("ADMIN TOKEN NOT FOUND IN REDIS. key={}", verificationKey);
+
+			return false;
+		}
+
+		if (receivedToken == null || receivedToken.isBlank()) {
+
+			log.warn("ADMIN TOKEN NOT RECEIVED FROM CLIENT");
+
+			return false;
+		}
+
+		boolean matches = storedToken.equals(receivedToken);
+
+		log.info("ADMIN TOKEN MATCHES REDIS: {}", matches);
+
+		return matches;
 	}
 
 	/**

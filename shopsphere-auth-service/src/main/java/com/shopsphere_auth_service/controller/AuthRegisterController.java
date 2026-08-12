@@ -16,6 +16,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import org.springframework.web.server.ResponseStatusException;
 
 import com.shopsphere_auth_service.service.OtpRedisService;
+import com.shopsphere_common_dtos.userservice.EmailRequest;
 import com.shopsphere_common_dtos.userservice.SendOtpRequest;
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
 import com.shopsphere_common_dtos.userservice.VerifyOtpRequest;
@@ -46,6 +47,7 @@ public class AuthRegisterController {
 
 			log.info("Received send OTP request for email: {}", request.getEmail());
 
+			// 1. Check whether email already exists in User Service
 			log.info("Calling User Service to check email existence. email={}", request.getEmail());
 
 			Boolean emailExists = webClientBuilder.build().get()
@@ -54,6 +56,7 @@ public class AuthRegisterController {
 
 			log.info("User Service email check completed. email={}, exists={}", request.getEmail(), emailExists);
 
+			// 2. Stop if email is already registered
 			if (Boolean.TRUE.equals(emailExists)) {
 
 				log.warn("Email already registered. email={}", request.getEmail());
@@ -63,18 +66,36 @@ public class AuthRegisterController {
 				return ResponseEntity.status(HttpStatus.CONFLICT).body(message);
 			}
 
+			// 3. Generate OTP and save it in Redis
 			log.info("Email is available. Generating OTP. email={}", request.getEmail());
 
-			otpRedisService.saveGeneratedOtp(request.getEmail());
+			String otp = otpRedisService.saveGeneratedOtp(request.getEmail());
+			System.out.println("============================================== "+otp+" ===================================");
 
 			log.info("OTP generated and saved successfully. email={}", request.getEmail());
 
+			// 4. Prepare request for Notification Service
+			EmailRequest emailRequest = new EmailRequest();
+
+			emailRequest.setEmail(request.getEmail());
+			emailRequest.setOtp(otp);
+
+			// 5. Send OTP through Notification Service
+			log.info("Calling Notification Service to send OTP. email={}", request.getEmail());
+
+			String notificationResponse = webClientBuilder.build().post()
+					.uri("http://SHOPSPHERE-NOTIFICATION-SERVICE/api/v1/notifications/send-otp").bodyValue(emailRequest)
+					.retrieve().bodyToMono(String.class).block();
+
+			log.info("Notification Service response received. email={}, response={}", request.getEmail(),
+					notificationResponse);
+
+			// 6. Return success response
 			return ResponseEntity.ok("OTP sent successfully to " + request.getEmail());
 
 		} catch (WebClientResponseException ex) {
 
-			log.error("User Service call failed. status={}, response={}", ex.getStatusCode(),
-					ex.getResponseBodyAsString());
+			log.error("Service call failed. status={}, response={}", ex.getStatusCode(), ex.getResponseBodyAsString());
 
 			return ResponseEntity.status(ex.getStatusCode()).contentType(MediaType.APPLICATION_JSON)
 					.body(ex.getResponseBodyAsString());
@@ -117,8 +138,8 @@ public class AuthRegisterController {
 					.body(Map.of("status", 500, "error", "Internal Server Error", "message", "Something went wrong"));
 		}
 	}
-	
-    //register
+
+	// register
 	@PostMapping("/register")
 	public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegisterRequest request) {
 
