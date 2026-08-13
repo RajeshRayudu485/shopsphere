@@ -1,4 +1,4 @@
-package com.shopsphere_auth_service.controller;
+package com.shopsphere_auth_service.admin.controllers;
 
 import java.util.Map;
 

@@ -150,7 +150,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 				return unauthorized(exchange, "Access Denied: MERCHANT role not allowed");
 			}
 
-			if ("ADMIN".equals(role) && !path.startsWith("/admin/")) {
+			if ("ADMIN".equals(role) && !path.startsWith("/api/v1/admin/")) {
 
 				System.out.println("ADMIN role denied access to: " + path);
 
