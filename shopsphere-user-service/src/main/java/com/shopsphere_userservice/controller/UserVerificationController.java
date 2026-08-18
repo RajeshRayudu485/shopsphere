@@ -1,5 +1,6 @@
 package com.shopsphere_userservice.controller;
 
+<<<<<<< HEAD
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -9,30 +10,36 @@ import com.shopsphere_userservice.service.UserVerfication;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+=======
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+<<<<<<< HEAD
 import org.springframework.web.bind.annotation.PathVariable;
+=======
+import org.springframework.web.bind.annotation.RequestMapping;
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-@RequiredArgsConstructor
-@Slf4j
+import com.shopsphere_userservice.service.UserVerficationService;
+
+
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserVerificationController {
-	
-	private static final Logger logger = LoggerFactory.getLogger(UserVerificationController.class);
 
-	 private final UserVerfication userVerificationService;
-	 
+    private static final Logger log = LoggerFactory.getLogger(UserVerificationController.class);
 
-		public UserVerificationController(UserVerfication userVerificationService) {
-		super();
-		this.userVerificationService = userVerificationService;
-	}
+    private final UserVerficationService userVerificationService;
 
+    public UserVerificationController(UserVerficationService userVerificationService) {
+        this.userVerificationService = userVerificationService;
+    }
 
+<<<<<<< HEAD
 		@GetMapping("/check-email")
 	    public ResponseEntity<Boolean> checkEmail(
 	            @RequestParam String email) {
@@ -73,3 +80,12 @@ public class UserVerificationController {
 		}
 
 }
+=======
+    @GetMapping("/check-email")
+    public ResponseEntity<Boolean> checkEmail(@RequestParam String email) {
+        log.info("User Service API: Checking email existence for {}", email);
+        boolean exists = userVerificationService.checkEmail(email);
+        return ResponseEntity.ok(exists);
+    }
+}
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc

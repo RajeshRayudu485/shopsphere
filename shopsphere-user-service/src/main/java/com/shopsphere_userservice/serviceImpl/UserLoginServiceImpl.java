@@ -14,7 +14,11 @@ import com.shopsphere_userservice.repository.UserRepository;
 import com.shopsphere_userservice.service.UserLoginService;
 
 @Service
+<<<<<<< HEAD
 public class UserLoginServiceImpl  implements UserLoginService {
+=======
+public class UserLoginServiceImpl implements UserLoginService {
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 
     private static final Logger log = LoggerFactory.getLogger(UserLoginServiceImpl.class);
 

@@ -4,10 +4,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
 import com.shopsphere_userservice.entity.User;
+<<<<<<< HEAD
 import com.shopsphere_userservice.exception.UserNotFoundException;
+=======
+import com.shopsphere_userservice.exception.EmailAlreadyExistsException;
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 import com.shopsphere_userservice.repository.UserRepository;
 import com.shopsphere_userservice.service.UserRegistartionService;
 
@@ -16,8 +21,9 @@ import jakarta.transaction.Transactional;
 @Service
 public class UserRegistrationServiceImpl implements UserRegistartionService {
 
-	private static final Logger log = LoggerFactory.getLogger(UserRegistrationServiceImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(UserRegistrationServiceImpl.class);
 
+<<<<<<< HEAD
 	private final UserRepository userRepository;
 
 	private final PasswordEncoder passwordEncoder;
@@ -35,9 +41,27 @@ public class UserRegistrationServiceImpl implements UserRegistartionService {
 	@Override
 	@Transactional
 	public String registerUser(UserRegisterRequest request) {
+=======
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-		log.info("User registration started for email: {}", request.getEmail());
+    public UserRegistrationServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
+    @Override
+    @Transactional
+    public String registerUser(UserRegisterRequest request) {
+        log.info("Starting user persistence for email: {}", request.getEmail());
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            log.warn("Registration failed. Email already exists: {}", request.getEmail());
+            throw new EmailAlreadyExistsException("Email " + request.getEmail() + " is already registered");
+        }
+
+<<<<<<< HEAD
 		// ========================================================
 		// 1. Check email
 		// ========================================================
@@ -136,4 +160,25 @@ public class UserRegistrationServiceImpl implements UserRegistartionService {
 
 		log.info("Password updated successfully for email: {}", email);
 	}
+=======
+        User user = new User();
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPhoneNumber(request.getPhoneNumber());
+        
+        // Defaults for email-verified registration flow
+        user.setEnabled(true);
+        user.setEmailVerified(true);
+        
+        // Role assignment
+        user.setRole(request.getRole() != null ? request.getRole() : "ROLE_USER");
+
+        userRepository.save(user);
+
+        log.info("User persisted successfully with ID: {}", user.getId());
+        return "User registered successfully";
+    }
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 }

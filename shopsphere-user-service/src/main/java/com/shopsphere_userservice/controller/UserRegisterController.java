@@ -4,7 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.shopsphere_common_dtos.userservice.UpdatePasswordRequest;
 import com.shopsphere_common_dtos.userservice.UserRegisterRequest;
@@ -16,12 +19,15 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/users")
 public class UserRegisterController {
 
-	private static final Logger log = LoggerFactory.getLogger(UserRegisterController.class);
+    private static final Logger log = LoggerFactory.getLogger(UserRegisterController.class);
 
-	private final UserRegistartionService registartionService;
+    private final UserRegistartionService registrationService;
 
-	public UserRegisterController(UserRegistartionService registartionService) {
+    public UserRegisterController(UserRegistartionService registrationService) {
+        this.registrationService = registrationService;
+    }
 
+<<<<<<< HEAD
 		this.registartionService = registartionService;
 	}
 
@@ -74,4 +80,12 @@ public class UserRegisterController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unable to update password");
 		}
 	}
+=======
+    @PostMapping("/register")
+    public ResponseEntity<String> register(@Valid @RequestBody UserRegisterRequest request) {
+        log.info("User Service API: Processing registration for email {}", request.getEmail());
+        String response = registrationService.registerUser(request);
+        return ResponseEntity.ok(response);
+    }
+>>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 }
