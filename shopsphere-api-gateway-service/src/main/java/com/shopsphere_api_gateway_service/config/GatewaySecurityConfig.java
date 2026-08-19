@@ -18,45 +18,33 @@ import org.springframework.web.server.WebFilter;
 public class GatewaySecurityConfig {
 
 	@Bean
-<<<<<<< HEAD
-	public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-
-		return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
-				.authorizeExchange(exchange -> exchange.anyExchange().permitAll()).build();
-=======
 	public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
-		http
-				// 1. Disable CSRF for REST APIs (Crucial: POST requests fail with 403 if CSRF
-				// is enabled)
+
+		return http
+				// Disable CSRF for REST APIs
 				.csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-				// 2. Permit all auth routes and error dispatches
+				// Authentication rules
 				.authorizeExchange(exchanges -> exchanges.pathMatchers("/api/v1/auth/**", "/error").permitAll()
-						.anyExchange().authenticated());
-
-		return http.build();
->>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
+						.anyExchange().authenticated())
+				.build();
 	}
 
 	// Required by JwtAuthFilter constructor dependency injection
 	@Bean
 	public CorsWebFilter corsWebFilter() {
+
 		CorsConfiguration config = new CorsConfiguration();
-<<<<<<< HEAD
 
 		config.addAllowedOriginPattern("*");
 		config.addAllowedHeader("*");
 		config.addAllowedMethod("*");
 
-		// Use this only if you actually need credentials/cookies.
-=======
-		config.addAllowedOrigin("http://localhost:3000");
-		config.addAllowedHeader("*");
-		config.addAllowedMethod("*");
->>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
+		// Use credentials only when cookies/auth credentials are required.
 		config.setAllowCredentials(true);
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
 		source.registerCorsConfiguration("/**", config);
 
 		return new CorsWebFilter(source);
@@ -78,6 +66,7 @@ public class GatewaySecurityConfig {
 			if (userId != null) {
 
 				ServerHttpRequest request = exchange.getRequest().mutate().header("X-User-Id", userId).build();
+
 				return chain.filter(exchange.mutate().request(request).build());
 			}
 

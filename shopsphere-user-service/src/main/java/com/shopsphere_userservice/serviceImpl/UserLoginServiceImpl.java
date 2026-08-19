@@ -14,37 +14,37 @@ import com.shopsphere_userservice.repository.UserRepository;
 import com.shopsphere_userservice.service.UserLoginService;
 
 @Service
-<<<<<<< HEAD
-public class UserLoginServiceImpl  implements UserLoginService {
-=======
 public class UserLoginServiceImpl implements UserLoginService {
->>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 
-    private static final Logger log = LoggerFactory.getLogger(UserLoginServiceImpl.class);
+	private static final Logger log = LoggerFactory.getLogger(UserLoginServiceImpl.class);
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+	private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
 
-    public UserLoginServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
+	public UserLoginServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
 
-    @Override
-    @Transactional(readOnly = true)
-    public UserResponse login(LoginRequest request) {
-        log.info("Authenticating user credentials for email: {}", request.getEmail());
+		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
+	}
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+	@Override
+	@Transactional(readOnly = true)
+	public UserResponse login(LoginRequest request) {
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            log.warn("Password mismatch for email: {}", request.getEmail());
-            throw new BadCredentialsException("Invalid email or password");
-        }
+		log.info("Authenticating user credentials for email: {}", request.getEmail());
 
-        log.info("User authenticated successfully. ID: {}, Role: {}", user.getId(), user.getRole());
+		User user = userRepository.findByEmail(request.getEmail())
+				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
-        return new UserResponse(user.getId(), user.getEmail(), user.getRole());
-    }
+		if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+
+			log.warn("Password mismatch for email: {}", request.getEmail());
+
+			throw new BadCredentialsException("Invalid email or password");
+		}
+
+		log.info("User authenticated successfully. ID: {}, Role: {}", user.getId(), user.getRole());
+
+		return new UserResponse(user.getId(), user.getEmail(), user.getRole());
+	}
 }

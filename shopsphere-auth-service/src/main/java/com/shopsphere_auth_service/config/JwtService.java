@@ -81,32 +81,17 @@ public class JwtService {
 		}
 	}
 
-<<<<<<< HEAD
-	public String generateToken(
-	        Long userId,
-	        String email,
-	        String role) {
+	public String generateToken(Long userId, String email, String role) {
 
-	    return Jwts.builder()
-	            .subject(email)
-	            .claim("userId", userId)
-	            .claim("role", role)
-	            .issuedAt(new java.util.Date())
-	            .expiration(
-	                    new java.util.Date(
-	                            System.currentTimeMillis() + tokenExpiry
-	                    )
-	            )
-=======
-	public String generateToken(String email, String role) {
-
-	    return Jwts.builder()
-	            .subject(email)
-	            .claim("role", role)
-	            .issuedAt(new java.util.Date())
-	            .expiration(new java.util.Date(System.currentTimeMillis() + tokenExpiry))
->>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
-	            .signWith(getSigningKey())
-	            .compact();
+		return Jwts.builder().subject(email).claim("userId", userId).claim("role", role).issuedAt(new java.util.Date())
+				.expiration(new java.util.Date(System.currentTimeMillis() + tokenExpiry)).signWith(getSigningKey())
+				.compact();
 	}
+
+//	public String generateToken(String email, String role) {
+//
+//		return Jwts.builder().subject(email).claim("role", role).issuedAt(new java.util.Date())
+//				.expiration(new java.util.Date(System.currentTimeMillis() + tokenExpiry)).signWith(getSigningKey())
+//				.compact();
+//	}
 }

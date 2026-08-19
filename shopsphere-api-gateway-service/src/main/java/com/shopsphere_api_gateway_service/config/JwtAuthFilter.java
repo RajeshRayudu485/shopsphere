@@ -3,6 +3,8 @@ package com.shopsphere_api_gateway_service.config;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -16,7 +18,8 @@ import reactor.core.publisher.Mono;
 
 @Component
 public class JwtAuthFilter implements GlobalFilter, Ordered {
-<<<<<<< HEAD
+
+	private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
 
 	private final JwtService jwtService;
 
@@ -29,20 +32,14 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 		String path = exchange.getRequest().getURI().getPath();
 
-		System.out.println("==========================================");
-		System.out.println("JWT FILTER REQUEST");
-		System.out.println("Request path: " + path);
-		System.out.println("==========================================");
+		log.info("JWT filter request. path={}", path);
 
 		// ============================================================
 		// 1. PUBLIC AUTH APIs
 		// ============================================================
 
 		if (path.startsWith("/api/v1/auth/")) {
-
-			System.out.println("Public auth path - skipping JWT validation");
-			System.out.println("Path: " + path);
-
+			log.info("Public auth path - skipping JWT validation");
 			return chain.filter(exchange);
 		}
 
@@ -83,12 +80,12 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 		if (token == null || token.isBlank()) {
 
-			System.out.println("Access token cookie not found");
+			log.warn("Access token cookie not found");
 
 			return unauthorized(exchange, "Access token missing");
 		}
 
-		System.out.println("Access token found in cookie");
+		log.debug("Access token found in cookie");
 
 		// ============================================================
 		// 4. VALIDATE JWT
@@ -98,12 +95,12 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 			if (!jwtService.validateToken(token)) {
 
-				System.out.println("Access token is invalid");
+				log.warn("Access token is invalid");
 
 				return unauthorized(exchange, "Invalid JWT token");
 			}
 
-			System.out.println("Access token is valid");
+			log.debug("Access token is valid");
 
 			// ========================================================
 			// 5. EXTRACT CLAIMS
@@ -117,10 +114,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 			String email = claims.get("email", String.class);
 
-			System.out.println("JWT Claims:");
-			System.out.println("User ID : " + userId);
-			System.out.println("Email   : " + email);
-			System.out.println("Role    : " + role);
+			log.info("JWT claims extracted. userId={}, email={}, role={}", userId, email, role);
 
 			// ========================================================
 			// 6. CHECK REQUIRED CLAIMS
@@ -128,7 +122,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 			if (role == null || userId == null) {
 
-				System.out.println("JWT missing required userId or role claim");
+				log.warn("JWT missing required userId or role claim");
 
 				return unauthorized(exchange, "Missing role or userId in token");
 			}
@@ -139,21 +133,21 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 			if ("USER".equals(role) && !path.startsWith("/api/v1/users/")) {
 
-				System.out.println("USER role denied access to: " + path);
+				log.warn("USER role denied access to path={}", path);
 
 				return unauthorized(exchange, "Access Denied: USER role not allowed");
 			}
 
-			if ("MERCHANT".equals(role) && !path.startsWith("/merchant/")) {
+			if ("MERCHANT".equals(role) && !path.startsWith("/api/v1/merchant/")) {
 
-				System.out.println("MERCHANT role denied access to: " + path);
+				log.warn("MERCHANT role denied access to path={}", path);
 
 				return unauthorized(exchange, "Access Denied: MERCHANT role not allowed");
 			}
 
 			if ("ADMIN".equals(role) && !path.startsWith("/api/v1/admin/")) {
 
-				System.out.println("ADMIN role denied access to: " + path);
+				log.warn("ADMIN role denied access to path={}", path);
 
 				return unauthorized(exchange, "Access Denied: ADMIN role not allowed");
 			}
@@ -170,15 +164,13 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 							.header(HttpHeaders.AUTHORIZATION, "Bearer " + finalToken).build())
 					.build();
 
-			System.out.println("JWT validated successfully");
-
-			System.out.println("User authorized. Continuing to service.");
+			log.info("JWT validated successfully. userId={}, role={}", userId, role);
 
 			return chain.filter(mutatedExchange);
 
 		} catch (Exception ex) {
 
-			System.out.println("Exception while validating JWT: " + ex.getMessage());
+			log.error("Exception while validating JWT", ex);
 
 			return unauthorized(exchange, "Invalid or expired JWT token");
 		}
@@ -190,7 +182,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 
 	private Mono<Void> unauthorized(ServerWebExchange exchange, String message) {
 
-		System.out.println("Unauthorized: " + message);
+		log.warn("Unauthorized request: {}", message);
 
 		exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
 
@@ -206,95 +198,4 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
 	public int getOrder() {
 		return -1;
 	}
-=======
- 
-	private final CorsWebFilter corsWebFilter;
-	private final JwtService jwtService;
-
-	public JwtAuthFilter(JwtService jwtService, CorsWebFilter corsWebFilter) {
-	    this.jwtService = jwtService;
-	    this.corsWebFilter = corsWebFilter;
-	}
-	
-    @Override
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String path = exchange.getRequest().getURI().getPath();
-        System.out.println(" Request path: " + path);
- 
-        // Allow public auth paths
-        if (path.startsWith("/api/v1/auth/")) {
-            System.out.println(" Public path - skipping token validation");
-            return chain.filter(exchange);
-        }
-    
-        String token = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
- 
-        if (token == null || !token.startsWith("Bearer ")) {
-            System.out.println(" No JWT token found in request headers.");
-            return unauthorized(exchange, "Missing Authorization token in headers");
-        }
- 
-        token = token.substring(7); // Extract token from "Bearer <token>"
- 
-        // ✅ Validate token
-        if (!jwtService.validateToken(token)) {
-            System.out.println(" Token is invalid");
-            return unauthorized(exchange, "Invalid JWT token");
-        }
- 
-        Claims claims = jwtService.extractAllClaims(token);
-        String role = claims.get("role", String.class);
-        Long userId = claims.get("userId", Long.class);
- 
-        System.out.println(" Token validated");
-        System.out.println(" Extracted UserID: " + userId);
-        System.out.println(" Extracted Role: " + role);
- 
-        if (role == null || userId == null) {
-            System.out.println(" Token is missing required claims (role/userId)");
-            return unauthorized(exchange, "Missing role or userId in token");
-        }
- 
-        // ✅ Role-based access check
-        if ("USER".equals(role) && !path.startsWith("/user/")) {
-            System.out.println(" USER role not allowed to access: " + path);
-            return unauthorized(exchange, "Access Denied: USER role not allowed");
-        }
-//        if ("MERCHANT".equals(role) && !path.startsWith("/merchant/")) {
-//            System.out.println(" MERCHANT role not allowed to access: " + path);
-//            return unauthorized(exchange, "Access Denied: MERCHANT role not allowed");
-//        }
-//        if ("ADMIN".equals(role) && !path.startsWith("/admin/")) {
-//            System.out.println(" ADMIN role not allowed to access: " + path);
-//            return unauthorized(exchange, "Access Denied: ADMIN role not allowed");
-//        }
-        final String finalToken = token;
-        	
-        
-        ServerWebExchange mutatedExchange = exchange.mutate()
-                .request(builder -> builder
-                        .header("X-User-Id", String.valueOf(userId))
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + finalToken)
-                        .build())
-                .build();
- 
-        System.out.println(" Token validated and user authorized. Continuing to service.");
-        return chain.filter(mutatedExchange);
-    }
- 
-    private Mono<Void> unauthorized(ServerWebExchange exchange, String message) {
-        System.out.println(" Unauthorized: " + message);
-        exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-        exchange.getResponse().getHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json");
-        String body = String.format("{\"error\": \"%s\"}", message);
-        return exchange.getResponse()
-                .writeWith(Mono.just(exchange.getResponse().bufferFactory()
-                        .wrap(body.getBytes(StandardCharsets.UTF_8))));
-    }
- 
-    @Override
-    public int getOrder() {
-        return -1; // High priority
-    }
->>>>>>> 2a3f043fedeb4390dcb61ebbd0eec8daa80c39bc
 }
