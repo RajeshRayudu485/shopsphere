@@ -4,63 +4,55 @@ import com.shopsphere_common_dtos.product_service.CreateProductRequest;
 import com.shopsphere_common_dtos.product_service.ProductResponse;
 import com.shopsphere_product_service.service.ProductService;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/api/v1/admin/products")
+@RequestMapping("/api/v1/products")
 public class AdminProductController {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(AdminProductController.class);
+	private static final Logger log = LoggerFactory.getLogger(AdminProductController.class);
 
-    private final ProductService productService;
+	private final ProductService productService;
 
-    public AdminProductController(ProductService productService) {
-        this.productService = productService;
-    }
+	public AdminProductController(ProductService productService) {
+		this.productService = productService;
+	}
 
-    // ============================================================
-    // CREATE PRODUCT
-    // ============================================================
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ProductResponse> createProduct(
 
-    @PostMapping
-    public ResponseEntity<ProductResponse> createProduct(
-            @RequestBody CreateProductRequest request) {
+			@RequestPart("request") CreateProductRequest request,
 
-        log.info("========================================");
-        log.info("ADMIN CREATE PRODUCT API HIT");
+			@RequestPart("images") List<MultipartFile> images) {
 
-        log.info(
-                "Create product request received. name={}, price={}, stockQuantity={}, categoryId={}",
-                request.getName(),
-                request.getPrice(),
-                request.getStockQuantity(),
-                request.getCategoryId()
-        );
+		log.info("========================================");
+		log.info("ADMIN CREATE PRODUCT API HIT");
 
-        ProductResponse response =
-                productService.createProduct(request);
+		log.info("Create product request received. name={}, price={}, stockQuantity={}, categoryId={}",
+				request.getName(), request.getPrice(), request.getStockQuantity(), request.getCategory());
 
-        log.info(
-                "Product created successfully. productId={}, name={}",
-                response.getId(),
-                response.getName()
-        );
+		log.info("Product images received. count={}", images != null ? images.size() : 0);
 
-        log.info("ADMIN CREATE PRODUCT API COMPLETED");
+		ProductResponse response = productService.createProduct(request, images);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
-    }
+		log.info("Product created successfully. productId={}, name={}", response.getId(), response.getName());
 
-    // ============================================================
-    // UPDATE PRODUCT
-    // ============================================================
+		log.info("ADMIN CREATE PRODUCT API COMPLETED");
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	// ============================================================
+	// UPDATE PRODUCT
+	// ============================================================
 
 //    @PutMapping("/{id}")
 //    public ResponseEntity<ProductResponse> updateProduct(
@@ -124,31 +116,24 @@ public class AdminProductController {
 //        return ResponseEntity.ok(response);
 //    }
 
-    // ============================================================
-    // DELETE PRODUCT
-    // ============================================================
+	// ============================================================
+	// DELETE PRODUCT
+	// ============================================================
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(
-            @PathVariable Long id) {
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
 
-        log.info("========================================");
-        log.info("ADMIN DELETE PRODUCT API HIT");
+		log.info("========================================");
+		log.info("ADMIN DELETE PRODUCT API HIT");
 
-        log.info(
-                "Deleting product. productId={}",
-                id
-        );
+		log.info("Deleting product. productId={}", id);
 
-        productService.deleteProduct(id);
+		productService.deleteProduct(id);
 
-        log.info(
-                "Product deleted successfully. productId={}",
-                id
-        );
+		log.info("Product deleted successfully. productId={}", id);
 
-        log.info("ADMIN DELETE PRODUCT API COMPLETED");
+		log.info("ADMIN DELETE PRODUCT API COMPLETED");
 
-        return ResponseEntity.noContent().build();
-    }
+		return ResponseEntity.noContent().build();
+	}
 }

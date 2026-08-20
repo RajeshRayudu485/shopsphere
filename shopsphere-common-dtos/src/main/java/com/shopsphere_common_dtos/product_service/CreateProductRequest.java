@@ -1,59 +1,108 @@
 package com.shopsphere_common_dtos.product_service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class CreateProductRequest {
 
-    private String name;
+	private String name;
 
-    private String description;
+	private String description;
 
-    private BigDecimal price;
+	private BigDecimal price;
 
-    private Integer stockQuantity;
+	private Integer stockQuantity;
 
-    private Long categoryId;
+	private Boolean active;
 
-    public CreateProductRequest() {
-    }
+	private CategoryRequest category;
 
-    public String getName() {
-        return name;
-    }
+	private List<ImageRequest> images;
 
-    public void setName(String name) {
-        this.name = name;
-    }
+	public CreateProductRequest() {
+	}
 
-    public String getDescription() {
-        return description;
-    }
+	// ============================================================
+	// NAME
+	// ============================================================
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
+	public String getName() {
+		return name;
+	}
 
-    public BigDecimal getPrice() {
-        return price;
-    }
+	public void setName(String name) {
+		this.name = name;
+	}
 
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
+	// ============================================================
+	// DESCRIPTION
+	// ============================================================
 
-    public Integer getStockQuantity() {
-        return stockQuantity;
-    }
+	public String getDescription() {
+		return description;
+	}
 
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
-    }
+	public void setDescription(String description) {
+		this.description = description;
+	}
 
-    public Long getCategoryId() {
-        return categoryId;
-    }
+	// ============================================================
+	// PRICE
+	// ============================================================
 
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
-    }
+	public BigDecimal getPrice() {
+		return price;
+	}
+
+	public void setPrice(BigDecimal price) {
+		this.price = price;
+	}
+
+	// ============================================================
+	// STOCK QUANTITY
+	// ============================================================
+
+	public Integer getStockQuantity() {
+		return stockQuantity;
+	}
+
+	public void setStockQuantity(Integer stockQuantity) {
+		this.stockQuantity = stockQuantity;
+	}
+
+	// ============================================================
+	// ACTIVE
+	// ============================================================
+
+	public Boolean getActive() {
+		return active;
+	}
+
+	public void setActive(Boolean active) {
+		this.active = active;
+	}
+
+	// ============================================================
+	// CATEGORY
+	// ============================================================
+
+	public CategoryRequest getCategory() {
+		return category;
+	}
+
+	public void setCategory(CategoryRequest category) {
+		this.category = category;
+	}
+
+	// ============================================================
+	// IMAGES
+	// ============================================================
+
+	public List<ImageRequest> getImages() {
+		return images;
+	}
+
+	public void setImages(List<ImageRequest> images) {
+		this.images = images;
+	}
 }

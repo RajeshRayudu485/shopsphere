@@ -16,25 +16,8 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 		http.csrf(csrf -> csrf.disable())
-
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-
-				.authorizeHttpRequests(auth -> auth
-
-						// ==========================================
-						// PUBLIC PRODUCT APIs
-						// ==========================================
-						.requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll()
-
-						// ==========================================
-						// ADMIN PRODUCT APIs
-						// ==========================================
-						.requestMatchers("/api/v1/admin/products/**").authenticated()
-
-						// ==========================================
-						// EVERYTHING ELSE
-						// ==========================================
-						.anyRequest().authenticated());
+				.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
 
 		return http.build();
 	}

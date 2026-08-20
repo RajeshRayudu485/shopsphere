@@ -3,16 +3,24 @@ package com.shopsphere_admin_service.controller;
 import com.shopsphere_common_dtos.product_service.CreateProductRequest;
 import com.shopsphere_common_dtos.product_service.ProductResponse;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.MultipartBodyBuilder;
+import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import reactor.core.publisher.Mono;
@@ -25,8 +33,7 @@ public class AdminProductController {
 
 	private final WebClient.Builder webClientBuilder;
 
-	private static final String API_GATEWAY_SERVICE_NAME = "shopsphere-api-gateway-service";
-
+	private static final String API_GATEWAY_SERVICE_NAME = "shopsphere-product-service";
 	private static final String PRODUCT_PATH_ON_GATEWAY = "/api/v1/products";
 
 	public AdminProductController(WebClient.Builder webClientBuilder) {
@@ -37,17 +44,20 @@ public class AdminProductController {
 	// CREATE PRODUCT
 	// ============================================================
 
-	@PostMapping
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	public Mono<ResponseEntity<ProductResponse>> createProduct(
+
 			@CookieValue(name = "accessToken", required = false) String accessToken,
 
-			@RequestBody CreateProductRequest request) {
+			@RequestPart("request") CreateProductRequest request,
+
+			@RequestPart("images") List<FilePart> images) {
 
 		log.info("========================================");
 		log.info("ADMIN SERVICE - CREATE PRODUCT API HIT");
 
 		// --------------------------------------------------------
-		// Check access token cookie
+		// Check access token
 		// --------------------------------------------------------
 
 		if (accessToken == null || accessToken.isBlank()) {
@@ -60,16 +70,57 @@ public class AdminProductController {
 		log.info("Access token received from browser cookie");
 
 		log.info("Create product request received. name={}, price={}, stockQuantity={}, categoryId={}",
-				request.getName(), request.getPrice(), request.getStockQuantity(), request.getCategoryId());
+				request.getName(), request.getPrice(), request.getStockQuantity(), request.getCategory());
+
+		log.info("Product images received. count={}", images != null ? images.size() : 0);
 
 		// --------------------------------------------------------
-		// Forward request to API Gateway
+		// Build Gateway URL
 		// --------------------------------------------------------
 
-		log.info("Forwarding CREATE PRODUCT request to API Gateway");
+		String productServiceUrl = "http://" + API_GATEWAY_SERVICE_NAME + PRODUCT_PATH_ON_GATEWAY;
 
-		return webClientBuilder.build().post().uri("http://localhost:8080/api/v1/admin/products")
-				.header(HttpHeaders.COOKIE, "accessToken=" + accessToken).bodyValue(request).retrieve()
+		log.info("Forwarding CREATE PRODUCT request to: {}", productServiceUrl);
+
+		// --------------------------------------------------------
+		// Build multipart request
+		// --------------------------------------------------------
+
+		MultipartBodyBuilder bodyBuilder = new MultipartBodyBuilder();
+
+		// Product JSON
+		bodyBuilder.part("request", request).contentType(MediaType.APPLICATION_JSON);
+
+		// --------------------------------------------------------
+		// Add all images
+		// --------------------------------------------------------
+
+		if (images != null) {
+
+			for (FilePart image : images) {
+
+				log.info("Forwarding image. filename={}", image.filename());
+
+				bodyBuilder.asyncPart("images", image.content(), DataBuffer.class).filename(image.filename())
+						.contentType(image.headers().getContentType() != null ? image.headers().getContentType()
+								: MediaType.APPLICATION_OCTET_STREAM);
+			}
+		}
+
+		// --------------------------------------------------------
+		// Forward request to Product Service
+		// --------------------------------------------------------
+
+		return webClientBuilder.build().post().uri(productServiceUrl)
+
+				.header(HttpHeaders.COOKIE, "accessToken=" + accessToken)
+
+				.contentType(MediaType.MULTIPART_FORM_DATA)
+
+				.body(BodyInserters.fromMultipartData(bodyBuilder.build()))
+
+				.retrieve()
+
 				.toEntity(ProductResponse.class)
 
 				.doOnSuccess(response -> {
@@ -81,7 +132,7 @@ public class AdminProductController {
 
 				.doOnError(error -> {
 
-					log.error("Failed to forward create product request to API Gateway", error);
+					log.error("Failed to forward create product request", error);
 				})
 
 				.onErrorResume(error -> {

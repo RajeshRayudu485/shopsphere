@@ -18,18 +18,19 @@ import org.springframework.web.server.WebFilter;
 public class GatewaySecurityConfig {
 
 	@Bean
-	public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+	public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
 
-		return http
-				// Disable CSRF for REST APIs
-				.csrf(ServerHttpSecurity.CsrfSpec::disable)
+	    return http
+	            // Disable CSRF for REST APIs
+	            .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-				// Authentication rules
-				.authorizeExchange(exchanges -> exchanges.pathMatchers("/api/v1/auth/**", "/error").permitAll()
-						.anyExchange().authenticated())
-				.build();
+	            // Permit ALL requests at Gateway
+	            .authorizeExchange(exchanges -> exchanges
+	                    .anyExchange().permitAll()
+	            )
+
+	            .build();
 	}
-
 	// Required by JwtAuthFilter constructor dependency injection
 	@Bean
 	public CorsWebFilter corsWebFilter() {
